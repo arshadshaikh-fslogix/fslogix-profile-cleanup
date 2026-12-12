@@ -2,3 +2,4 @@
 *.csv
 leavers.txt
 FSLogixCleanupLogs/
+!examples/*.csv

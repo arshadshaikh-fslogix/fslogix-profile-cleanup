@@ -122,6 +122,23 @@ Confirm:
 4. File count and size match (the script checks this and reports a mismatch as `Failed`).
 5. The transcript log and CSV show `Archived`.
 
+## Bulk archival
+
+`Invoke-FSLogixBulkArchive.ps1` archives many users from a CSV with an all-or-nothing gate: if any user fails a pre-check, nothing is moved. Execution requires typing `ARCHIVE`; each move is re-checked and verified; a failure stops the run without rolling back. See [docs/BULK_SOP.md](docs/BULK_SOP.md) ([Word](docs/Invoke-FSLogixBulkArchive_SOP.docx)) and [examples/users.sample.csv](examples/users.sample.csv).
+
+```powershell
+# Dry run
+.\Invoke-FSLogixBulkArchive.ps1 -CsvPath C:\Temp\users.csv
+
+# Execute (prompts for ARCHIVE)
+.\Invoke-FSLogixBulkArchive.ps1 -CsvPath C:\Temp\users.csv -Execute
+
+# From a management machine
+.\Invoke-FSLogixBulkArchive.ps1 -CsvPath .\users.csv -FileServer fs01 -ProfileRoot \\fs01\FSLogix_Profiles
+```
+
+CSV columns: `UserId` (required) and `ApprovedForArchive` (optional per-user approval; every row must be `Yes`; add `-RequireApproval` to make it mandatory).
+
 ## Example output
 
 ```
