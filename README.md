@@ -139,6 +139,26 @@ Confirm:
 
 CSV columns: `UserId` (required) and `ApprovedForArchive` (optional per-user approval; every row must be `Yes`; add `-RequireApproval` to make it mandatory).
 
+## Servers without the Active Directory module (LDAP variant)
+
+The `ldap/` folder holds four scripts for file servers where the ActiveDirectory module (RSAT) is not installed. They resolve users through LDAP (`System.DirectoryServices`) and add a manual RDS-session gate, `-WhatIf` rehearsal and a typed authorisation before any move. The server must be domain-joined; run them locally on the file server that hosts the share.
+
+| Script | Use |
+|---|---|
+| `ldap/Invoke-FSLogixArchive-DryRun.ps1` | Read-only pre-checks for one user |
+| `ldap/Invoke-FSLogixArchive-DryRun-Bulk.ps1` | Read-only pre-checks for a CSV of users |
+| `ldap/Invoke-FSLogixArchive-Execute.ps1` | Archive one user (`-WhatIf` supported) |
+| `ldap/Invoke-FSLogixArchive-Execute-Bulk.ps1` | Archive a CSV batch (`-WhatIf`, `-RdsSessionsValidated`) |
+
+```powershell
+.\ldap\Invoke-FSLogixArchive-DryRun.ps1 -UserId jane.doe -ProfileShare \\fs01\FSLogix_Profiles
+.\ldap\Invoke-FSLogixArchive-Execute.ps1 -UserId jane.doe -ProfileShare \\fs01\FSLogix_Profiles -WhatIf
+.\ldap\Invoke-FSLogixArchive-Execute.ps1 -UserId jane.doe -ProfileShare \\fs01\FSLogix_Profiles
+```
+
+Shared parameters: `-ProfileShare` (default: `VHDLocations` from the registry), `-FileServer` (alias or DFS paths), `-FolderNameFormat` (`SID_UserId` default, or `UserId_SID`), `-LogRoot`. Full procedure: [docs/LDAP_SOP.md](docs/LDAP_SOP.md) ([Word](docs/Invoke-FSLogixArchive_LDAP_SOP.docx)).
+
+Differences from the AD-module scripts: the LDAP execute-bulk script archives the users that pass and skips the rest, whereas `Invoke-FSLogixBulkArchive.ps1` aborts the whole batch if any user fails.
 ## Example output
 
 ```
