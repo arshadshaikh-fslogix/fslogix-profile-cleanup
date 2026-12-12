@@ -72,6 +72,8 @@ Get-Content .\leavers.txt | .\Invoke-FSLogixArchive.ps1 -ProfileRoot \\fs01\FSLo
 
 ## Procedure (SOP)
 
+The full, printable SOP is in [docs/SOP.md](docs/SOP.md) and [docs/Invoke-FSLogixArchive_SOP_v2.docx](docs/Invoke-FSLogixArchive_SOP_v2.docx). Summary:
+
 ### 1. Pre-cleanup validation (optional manual checks)
 
 The script runs these itself; they are useful for investigating a skipped user.
